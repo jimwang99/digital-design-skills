@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Hardware Testbench"
+  short_description: "Build SystemC testbenches for Verilator RTL"
+  default_prompt: "Use $write-hardware-test-bench to build a SystemC testbench for this Verilator-simulated RTL block."
