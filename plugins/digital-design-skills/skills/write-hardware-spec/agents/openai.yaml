@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Hardware Spec"
+  short_description: "Define reviewed, traceable RTL specifications"
+  default_prompt: "Use $write-hardware-spec to develop and review a traceable hardware architecture and microarchitecture specification before RTL or testbench implementation."
