@@ -38,9 +38,15 @@ MERGED_REQUIRED = (
     "interfaces",
     "functional requirements",
     "timing requirements",
+    "reset-visible behavior",
     "non-goals",
     "block diagram",
     "implementation detail",
+    "sub-block decomposition",
+    "internal signals and storage",
+    "reset behavior",
+    "critical timing paths",
+    "requirement mapping",
     "test plan",
 )
 ARCH_REQUIRED = (
@@ -49,14 +55,17 @@ ARCH_REQUIRED = (
     "interfaces",
     "functional requirements",
     "timing requirements",
+    "reset-visible behavior",
     "non-goals",
     "block diagram",
 )
 UARCH_REQUIRED = (
     "block diagram",
     "sub-block decomposition",
+    "internal signals and storage",
     "reset behavior",
     "critical timing paths",
+    "requirement mapping",
     "test plan",
 )
 
