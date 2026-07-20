@@ -118,10 +118,12 @@ A microarchitecture document or merged document defines implementation decisions
 6. **Requirement Mapping** — show how each architecture `FR-xx` and `TR-xx` is implemented without redefining it.
 7. **Test Plan** — the shared, two-way traceable plan described below.
 
+In merged format, place these sections under a REQUIRED `Implementation Detail` heading.
+
 Include these sections when applicable:
 
 - **CONDITIONAL — Pipeline Stages:** For every stage, specify function, inputs, outputs, inter-stage registers, advance condition, stall behavior, bubble/replay behavior, and flush behavior. Include an ASCII pipeline diagram.
-- **CONDITIONAL — FSM Definitions:** Define every state and encoding. Give every transition a stable `FSM-<NAME>-<NN>` ID, an unambiguous condition, priority when conditions overlap, and reset/flush behavior. Treat the transition table as authoritative and add a small ASCII state sketch.
+- **CONDITIONAL — FSM Definitions:** Define every state and encoding. Give every transition a stable `FSM-<NAME>-<NN>` ID, an unambiguous condition, priority when conditions overlap, and reset/flush behavior. Define recovery or assertion behavior for illegal state encodings. Treat the transition table as authoritative and add a small ASCII state sketch.
 - **CONDITIONAL — Datapath Equations:** State arithmetic width, signedness, truncation, saturation, rounding, and overflow behavior.
 
 ### Protocol Semantics
@@ -179,6 +181,7 @@ Two-way traceability is **REQUIRED**:
 
 - Every `FR-xx`, `TR-xx`, and `FSM-<NAME>-<NN>` maps to at least one `T-xx`.
 - Every `T-xx` maps on its definition row to at least one requirement or transition ID.
+- Every ID cited by a test has exactly one definition in the selected specification set; an ID-shaped token alone is not a valid mapping.
 - Every FSM transition has at least one mapped test.
 - Every parameter boundary and illegal combination has a mapped test when the testbench can elaborate it.
 - Corner tests cover reset during operation, back-to-back activity, boundary values, simultaneous events, stalls, and flushes when applicable.
@@ -236,6 +239,7 @@ Do not dispatch independent review until every applicable item passes:
 - [ ] Assertions are temporal or independently falsifiable.
 - [ ] Coverage targets meaningful behavior.
 - [ ] ASCII diagrams agree with authoritative tables and equations.
+- [ ] Every referenced local file exists.
 - [ ] No unresolved decision markers or placeholders remain.
 - [ ] `scripts/validate_spec.py` passes.
 
@@ -256,7 +260,7 @@ For each blocking or important concern, present the issue, impact, and 2-3 alter
 
 ## User Approval Gate
 
-After all blocking findings are resolved, present the final spec paths, the resolved decisions, remaining non-blocking suggestions, and validation result. Obtain explicit user approval before declaring the specification frozen.
+After all blocking findings are resolved, present the final spec paths, the resolved decisions, remaining non-blocking suggestions, and validation result. Important findings are resolved or explicitly accepted by the user. Obtain explicit user approval before declaring the specification frozen.
 
 Any architecture-affecting edit after approval invalidates the frozen state and requires validation, independent review, and user approval again.
 

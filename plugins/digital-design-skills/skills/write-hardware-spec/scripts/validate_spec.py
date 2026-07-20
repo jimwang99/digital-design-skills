@@ -16,16 +16,19 @@ TR_RE = re.compile(r"\bTR-\d{2,}\b")
 FSM_RE = re.compile(r"\bFSM-[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{2,}\b")
 TEST_RE = re.compile(r"\bT-\d{2,}\b")
 MARKER_RE = re.compile(
-    r"\b(?:TODO|TBD|FIXME)\b|\{\{[^{}\n]+\}\}|<(?:INSERT|PLACEHOLDER|TBD)[^>\n]*>",
+    r"\b(?:TODO|TBD|FIXME)\b|\{\{[^{}\n]+\}\}|"
+    r"<(?:INSERT|PLACEHOLDER|TBD|BLOCK(?:\s+NAME)?|MODULE(?:\s+NAME)?|"
+    r"SIGNAL(?:\s+NAME)?|NAME|VALUE|DESCRIPTION|TEXT|ID|PATH)[^>\n]*>",
     re.IGNORECASE,
 )
 FORBIDDEN_DIAGRAM_RES = (
-    re.compile(r"```\s*mermaid", re.IGNORECASE),
-    re.compile(r"\bdigraph\b", re.IGNORECASE),
+    re.compile(r"```\s*(?:mermaid|dot|graphviz)\b", re.IGNORECASE),
     re.compile(
-        r"!\[[^]]*\]\([^)]*\.(?:png|svg|jpe?g)(?:[?#][^)]*)?\)",
+        r'\b(?:strict\s+)?(?:di)?graph(?:\s+(?:[A-Za-z_]\w*|"[^"]+"))?\s*\{',
         re.IGNORECASE,
     ),
+    re.compile(r"!\[[^]]*\]\s*(?:\([^)]*\)|\[[^]]*\])"),
+    re.compile(r"<img\b", re.IGNORECASE),
 )
 VAGUE_TIMING_RE = re.compile(
     r"\b(?:low latency|high throughput|fast|quick)\b", re.IGNORECASE
@@ -232,6 +235,7 @@ def _validate_ids(documents: Sequence[Document]) -> list[Diagnostic]:
     definitions: dict[str, list[tuple[str, int]]] = {}
     tests: dict[str, list[tuple[str, int]]] = {}
     test_mappings: dict[str, set[str]] = {}
+    mapping_references: list[tuple[str, str, str, int]] = []
     diagnostics: list[Diagnostic] = []
 
     for document in documents:
@@ -284,6 +288,10 @@ def _validate_ids(documents: Sequence[Document]) -> list[Diagnostic]:
                 | set(FSM_RE.findall(line))
             )
             test_mappings.setdefault(test_id, set()).update(mapped)
+            mapping_references.extend(
+                (test_id, mapped_id, str(document.path), line_number)
+                for mapped_id in sorted(mapped)
+            )
             if not mapped:
                 diagnostics.append(
                     Diagnostic(
@@ -316,6 +324,17 @@ def _validate_ids(documents: Sequence[Document]) -> list[Diagnostic]:
                         f"duplicate test definition: {identifier}",
                     )
                 )
+
+    for test_id, mapped_id, path, line in mapping_references:
+        if mapped_id not in definitions:
+            diagnostics.append(
+                Diagnostic(
+                    path,
+                    line,
+                    "UNKNOWN_MAPPING",
+                    f"{test_id} maps to undefined ID: {mapped_id}",
+                )
+            )
 
     covered = set().union(*test_mappings.values()) if test_mappings else set()
     for identifier, locations in definitions.items():
