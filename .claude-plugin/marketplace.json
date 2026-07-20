@@ -1,0 +1,7 @@
+{
+    "name": "Digital design skills",
+    "owner": { "name": "Jim Wang" },
+    "plugins": [
+      { "name": "digital-design-skills", "source": "./plugins/digital-design-skills", "description": "A set of skills for digital design, from architecture to RTL and verification." }
+    ]
+}
