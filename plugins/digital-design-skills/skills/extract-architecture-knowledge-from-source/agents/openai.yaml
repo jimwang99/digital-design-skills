@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extract Architecture from Source"
+  short_description: "Turn source code into reusable architecture specs"
+  default_prompt: "Use $extract-architecture-knowledge-from-source to document this codebase as a reusable, implementation-ready architecture specification."

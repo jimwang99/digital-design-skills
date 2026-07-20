@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extract Architecture from Paper"
+  short_description: "Turn papers into traceable architecture specs"
+  default_prompt: "Use $extract-architecture-knowledge-from-paper to turn this paper into a traceable, implementation-ready architecture specification."
